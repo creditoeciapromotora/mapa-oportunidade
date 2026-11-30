@@ -76,7 +76,7 @@ body{margin:0}.lg{min-height:100vh;display:flex;align-items:center;justify-conte
 <main id="m"><div class="vazio">Carregando a base de clientes…</div></main>
 </div>
 <script>
-var D=[],E={},db=null,tab='q',F={fase:'',conv:'',ori:'',atd:'',q:'',al:''},ABERTO={},LIM=40,HOJE=new Date().toISOString().slice(0,10);
+var CPFV={},D=[],E={},db=null,tab='q',F={fase:'',conv:'',ori:'',atd:'',q:'',al:''},ABERTO={},LIM=40,HOJE=new Date().toISOString().slice(0,10);
 var FN={novo:'Novo / dados recebidos',consultado:'Consultado',ofertado:'Ofertado',documentos:'Documentos',digitado:'Digitado',aguardando:'Aguardando cliente',sem:'Sem margem / sem oferta',nao:'Não atendemos',perdido:'Perdido',fechado:'Fechado'};
 var ORDF=['novo','consultado','ofertado','documentos','digitado','aguardando','sem','nao','perdido','fechado'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -151,11 +151,12 @@ function lista(){var r=filtra(),h='<div class="filtros"><input id="q" type="sear
  r.slice(0,LIM).forEach(function(d){h+=card(d)});
  if(r.length>LIM)h+='<button class="bt mais" id="mais">Mostrar mais ('+(r.length-LIM)+')</button>';return h}
 function card(d){var e=eff(d),al=alertas(d),ab=ABERTO[d.id];
- var h='<div class="card"><div class="h" data-id="'+d.id+'"><div style="min-width:0;flex:1"><div class="nm">'+esc(d.n||(d.tel?'Sem nome · '+d.tel:'Sem nome'))+'</div><div class="meta">'+esc(d.conv)+' · '+esc(canal(d.ori))+(d.atd?' · '+esc(d.atd):'')+(d.ult?' · últ. '+fd(d.ult):'')+'</div></div>'+(al.length?'<span class="al">'+esc(al[0])+'</span>':'')+'<span class="pill f-'+e.fase+'">'+esc(FN[e.fase]||e.fase)+'</span></div>';
+ var h='<div class="card"><div class="h" data-id="'+d.id+'"><div style="min-width:0;flex:1"><div class="nm">'+esc(d.n||(d.tel?'Sem nome · '+d.tel:'Sem nome'))+'</div><div class="meta">'+esc(d.conv)+(d.dois?' (também '+(d.conv==='INSS'?'CLT':'INSS')+')':'')+' · '+esc(canal(d.ori))+(d.atd?' · '+esc(d.atd):'')+(d.ult?' · últ. '+fd(d.ult):'')+'</div></div>'+(al.length?'<span class="al">'+esc(al[0])+'</span>':'')+'<span class="pill f-'+e.fase+'">'+esc(FN[e.fase]||e.fase)+'</span></div>';
  if(ab){h+='<div class="det"><dl>';
-  var L=[falta(d).length?['Ficha incompleta','falta '+falta(d).join(', ')]:null,['CPF',d.cm],['Telefone',d.tel],['Nascimento',fd(d.nasc)+(d.idade?' ('+d.idade+' anos)':'')],['Cidade',d.cid],['Entrada',fd(d.ent)],['Origem',d.ori],['Situação',d.sit||d.st],
+  var L=[falta(d).length?['Ficha incompleta','falta '+falta(d).join(', ')]:null,['CPF',d.sc?'Aguardando CPF (lead sem CPF)':(d.cf&&CPFV[d.id]?d.cf:d.cm)],['Telefone',d.tel],['Nascimento',fd(d.nasc)+(d.idade?' ('+d.idade+' anos)':'')],['Cidade',d.cid],['Entrada',fd(d.ent)],['Origem',d.ori],['Situação',d.sit||d.st],
    d.conv==='INSS'?['Espécie',d.esp]:['Empresa',(d.emp||'')+(d.adm?' · adm. '+d.adm:'')],d.conv==='INSS'?['Margem',d.marg]:null,d.conv==='INSS'?['Contratos',d.ctr]:null,['Próx. consulta',fd(d.prox)],['Etiquetas',(d.tags||[]).join(', ')],['Observação',d.obs],d.fech?['Fechado',d.fech+' '+(d.vfech||'')]:null,d.painel?['Painel','tem '+d.painel+' proposta(s) digitada(s) em andamento']:null];
   L.forEach(function(x){if(x&&x[1])h+='<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'});h+='</dl>';
+   if(d.cf&&!d.sc)h+='<div class="ag"><button class="bt" data-rv="'+d.id+'">'+(CPFV[d.id]?'Ocultar CPF':'Ver CPF')+'</button><button class="bt" data-cp="'+d.id+'" data-w="c">Copiar CPF</button></div>';
   if(d.of&&d.of.length){h+='<div><b>O que cada banco respondeu</b><div class="hist">'+d.of.map(function(o){return '<div><b>'+esc(o[0])+'</b> '+esc(o[1])+'</div>'}).join('')+'</div></div>'}
   if(d.at)h+='<div><b>Atendimento</b><div class="hist"><div><small>'+fd(d.at[3])+' · '+esc(d.at[0])+' · '+esc(d.at[1])+'</small><br>'+esc(d.at[2])+(d.at[4]?'<br>'+esc(d.at[4]):'')+'</div></div></div>';
   if(d.h&&d.h.length)h+='<div><b>Histórico de simulações</b><div class="hist">'+d.h.map(function(x){return '<div><small>'+esc(x[0])+' · '+esc(x[2])+' · '+esc(x[3])+'</small><br>'+esc(x[4])+(x[5]?' · R$ '+esc(x[5]):'')+'</div>'}).join('')+'</div></div>';
@@ -180,7 +181,8 @@ function render(){var m=document.getElementById('m');var y=window.scrollY;var fo
  document.getElementById('sub').textContent=D.length+' clientes · '+dig+' digitados (ver no Painel de Pendências)';
  if(focus==='q'){var q=document.getElementById('q');q.focus();try{q.setSelectionRange(sel,sel)}catch(x){}}}
 function go(t,k,v){tab=t;if(k){F={fase:'',conv:'',ori:'',atd:'',q:'',al:''};F[k]=v}LIM=40;render();window.scrollTo(0,0)}
-document.addEventListener('click',function(ev){var t=ev.target.closest('[data-t],[data-go],[data-id],[data-cp],[data-sv],[data-ms],.bar,#mais,#lp');if(!t)return;
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-t],[data-go],[data-id],[data-cp],[data-sv],[data-ms],.bar,#mais,#lp,[data-rv]');if(!t)return;
+ if(t.dataset.rv){CPFV[t.dataset.rv]=!CPFV[t.dataset.rv];render();return}
  if(t.dataset.ms!==undefined){MS=MS===t.dataset.ms?'':t.dataset.ms;render();return}
  if(t.dataset.t){tab=t.dataset.t;render();return}
  if(t.dataset.go==='fase')return go('l','fase',t.dataset.v);
@@ -190,7 +192,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('[data-t]
  if(t.id==='mais'){LIM+=40;render();return}
  if(t.id==='lp'){F={fase:'',conv:'',ori:'',atd:'',q:'',al:''};LIM=40;render();return}
  if(t.dataset.id){ABERTO[t.dataset.id]=!ABERTO[t.dataset.id];render();return}
- if(t.dataset.cp){var d=D.find(function(x){return x.id===t.dataset.cp}),s=t.dataset.w==='t'?d.tel:msg(d);
+ if(t.dataset.cp){var d=D.find(function(x){return x.id===t.dataset.cp}),s=t.dataset.w==='t'?d.tel:t.dataset.w==='c'?d.cf:msg(d);
   var ok=function(){t.textContent='Copiado';setTimeout(render,900)};
   try{navigator.clipboard.writeText(s).then(ok,function(){window.prompt&&0;t.textContent=s})}catch(x){t.textContent=s}return}
  if(t.dataset.sv)salvar(t.dataset.sv,t.dataset.w)});
@@ -235,6 +237,10 @@ onAuthStateChanged(auth,u=>{
  subs.push(onSnapshot(collection(fs,'mapa_edicoes'),s=>{E={};s.docs.forEach(d=>{E[d.id]=d.data()});if(D.length)render()},erro))});
 </script>
 </body></html>
+
+
+
+
 
 
 
