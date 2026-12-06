@@ -492,9 +492,10 @@ function valorDe(d){var b=(d.bc||[]).filter(function(x){return x[1]==='abriu'&&x
 var STAND={digitado:'Digitado',ag_assinatura:'Ag. assinatura',ag_desbloqueio:'Ag. desbloqueio',ag_video:'Ag. vídeo chamada',ag_saldo:'Ag. saldo',ag_anuencia:'Ag. anuência',ag_pagamento:'Ag. pagamento'};
 var PASM={digitado:'Mandar o link e cobrar a assinatura',ag_assinatura:'Cobrar a assinatura',ag_desbloqueio:'Ajudar no desbloqueio',ag_video:'Videochamada (Ana orienta)',ag_saldo:'Acompanhar o retorno do saldo',ag_anuencia:'Ajudar na anuência no Meu INSS',ag_pagamento:'Acompanhar o pagamento'};
 function itens(){idxRF();var L=[],ids={};
- D.forEach(function(d){ids[d.id]=1;var r=infoC(d),u=ultC(d);L.push({k:'c',id:d.id,d:d,n:(E[d.id]&&E[d.id].n)||d.n||((E[d.id]&&E[d.id].tel)||d.tel?'Sem nome · '+((E[d.id]&&E[d.id].tel)||d.tel):'Sem nome'),heat:r.heat,grp:r.grp,cvc:r.cv.c,cvl:r.cv.l,falta:r.cv.f||'',sub:r.sub,passo:r.passo,dono:d.atd||'Atendimento IA',ult:u,dp:u.d?diasDe(u.d):null,valor:valorDe(d),tel:(E[d.id]&&E[d.id].tel)||d.tel,cm:d.cm,rf:r.rf,canal:canal(d.ori)})});
+ function limpaN(s){return String(s==null?'':s).replace(/\s*\([^)]*\)?\s*$/,'').replace(/\s+/g,' ').trim()}
+ D.forEach(function(d){ids[d.id]=1;var r=infoC(d),u=ultC(d);L.push({k:'c',id:d.id,d:d,n:limpaN((E[d.id]&&E[d.id].n)||d.n)||'Sem nome',heat:r.heat,grp:r.grp,cvc:r.cv.c,cvl:r.cv.l,falta:r.cv.f||'',sub:r.sub,passo:r.passo,dono:d.atd||'Atendimento IA',ult:u,dp:u.d?diasDe(u.d):null,valor:valorDe(d),tel:(E[d.id]&&E[d.id].tel)||d.tel,cm:d.cm,rf:r.rf,canal:canal(d.ori)})});
  RF.forEach(function(x){if(x.id_cli&&ids[x.id_cli])return;var u=x.ult?{d:x.ult}:{d:''};
-  L.push({k:'r',id:x.id,n:x.n,heat:4,grp:'Refin carteira Facta – pré-aprovado',cvc:'INSS',cvl:'INSS',sub:'INSS com oportunidade',passo:x.st&&sa(x.st)!=='a chamar'?'Seguir: '+x.st:'Chamar (template refin) e simular no Storm',dono:x.dono||'Atendimento IA',ult:u,dp:u.d?diasDe(u.d):null,valor:'',tel:x.tel,cm:x.cm,rf:x,canal:'Planilha Facta ('+x.origem+')'})});
+  L.push({k:'r',id:x.id,n:limpaN(x.n)||'Sem nome',heat:4,grp:'Refin carteira Facta – pré-aprovado',cvc:'INSS',cvl:'INSS',sub:'INSS com oportunidade',passo:x.st&&sa(x.st)!=='a chamar'?'Seguir: '+x.st:'Chamar (template refin) e simular no Storm',dono:x.dono||'Atendimento IA',ult:u,dp:u.d?diasDe(u.d):null,valor:'',tel:x.tel,cm:x.cm,rf:x,canal:'Planilha Facta ('+x.origem+')'})});
  M.forEach(function(m){if(!STAND[m.st])return;var u={d:nd(m.at)};
   L.push({k:'m',id:'m'+m.id,m:m,n:m.n||'(sem nome)',heat:1,grp:'Aceitou / digitando',cvc:m.conv==='LOAS'?'LOAS':m.conv==='CLT'?'CLT':'INSS',cvl:m.conv||'INSS',sub:(m.conv||'INSS')+' com oportunidade',passo:PASM[m.st]||'Acompanhar',dono:'Atendimento IA',ult:u,dp:u.d?diasDe(u.d):null,valor:m.valor?'R$ '+m.valor:'',tel:m.tel,cm:m.cm,canal:'Parceria Madepinus',st:STAND[m.st]})});
  L.forEach(function(x){x.par=x.heat&&(x.dp===null||x.dp>1)});return L}
@@ -724,10 +725,12 @@ function ordS(a,b){return (a.dp===null?999:a.dp)-(b.dp===null?999:b.dp)||String(
 function chamar(){var T=itens(),Q=T.filter(function(x){x.gs=grupoS(x);return x.gs&&x.gs!=='ANDAMENTO'});
  var h='<div class="topo"><h1>🔥 Chamar agora <span>'+Q.length+'</span></h1><p>Quem tem oferta aberta. Do mais quente para o menos quente; dentro de cada grupo, quem falou por último vem primeiro.</p>';
  h+='<div class="resp">'+DONOS.map(function(p){var a=Q.filter(function(x){return x.dono===p});if(!a.length)return '';var pr=a.filter(function(x){return x.dp===null||x.dp>1}).length;return '<span><b>'+esc(dn(p))+'</b> Chamar hoje: <b>'+Math.min(20,pr)+'</b> <small>(de '+a.length+(pr>20?'; sugerido 20 por dia':'')+')</small></span>'}).join('')+'</div></div>';
- var n=0;ORDEM.forEach(function(g){var a=Q.filter(function(x){return x.gs===g}).sort(ordS);if(!a.length)return;
-  h+='<h2>'+esc(g)+' <span>'+a.length+'</span></h2>';
-  a.forEach(function(x){if(n>=SLIM)return;n++;h+=cardS(x,'<span class="lb">O que oferecer:</span> <b class="of">'+esc(ofertaDe(x)||'ver histórico')+'</b>','<span class="lb">Próximo passo:</span> '+esc(passoS(x)))})});
- if(Q.length>SLIM)h+='<button class="mais" data-smais="1">Mostrar mais ('+(Q.length-SLIM)+')</button>';
+ if(!window._qini){window._qini=1;ORDEM.forEach(function(g,i){if(i===0||i===1)ABERTO['gq'+i]=true})}
+ ORDEM.forEach(function(g,i){var a=Q.filter(function(x){return x.gs===g}).sort(ordS);if(!a.length)return;var k='q'+i,lim=SLIM2[k]||30;
+  h+=grupoBtn(k,esc(g),a.length,'');
+  if(!ABERTO['g'+k])return;
+  a.slice(0,lim).forEach(function(x){h+=cardS(x,'<span class="lb">O que oferecer:</span> <b class="of">'+esc(ofertaDe(x)||'ver histórico')+'</b>','<span class="lb">Próximo passo:</span> '+esc(passoS(x)))});
+  if(a.length>lim)h+='<button class="mais" data-smais2="'+k+'">Mostrar mais ('+(a.length-lim)+')</button>'});
  return h}
 function passoS(x){if(x.gs==='Aceitou / documentos')return 'pedir o que falta e mandar digitar';if(x.gs==='Refin Facta pré-aprovado')return x.rf&&x.rf.st&&sa(x.rf.st)!=='a chamar'?x.rf.st:'chamar com o template do refin e simular no Storm';
  if(x.gs==='CLT pré-aprovado')return 'ofertar o valor e pedir os documentos';
