@@ -914,7 +914,7 @@ function statusTab(conv,tit,ico,txt){var T=itens().filter(function(x){return (x.
   if(a.length>lim)h+='<button class="mais" data-smais2="'+k+'">Mostrar mais ('+(a.length-lim)+')</button>'});
  return h}
 function inssTab(){return statusTab('INSS','INSS','👵','Clientes do INSS e do LOAS, separados pelo status.')}
-function cltTab(){return statusTab('CLT','CLT','👷','Clientes CLT separados pelo status; o CLT mostra o banco e o motivo de cada recusa.')}
+function cltTab(){return statusTab('CLT','CLT','👷','Clientes CLT, separados pelo status.')}
 function loasTab(){return statusTab('LOAS','LOAS','🧓','Benefício assistencial (BPC): só margem nova, pela Caixa.')}
 function outrosTab(){return statusTab('OUTROS','Outros convênios','🏛','Governo, prefeitura, SIAPE e quem ainda está sem convênio definido.')}
 document.addEventListener('click',function(ev){var t=ev.target.closest('[data-smais2]');if(!t)return;SLIM2[t.dataset.smais2]=(SLIM2[t.dataset.smais2]||30)+30;render()});
