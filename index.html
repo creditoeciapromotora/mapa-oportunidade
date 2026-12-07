@@ -648,7 +648,7 @@ function cltLinhas(d){var bc=d.bc||[];if(!bc.length)return '';var O={abriu:0,agu
   return '<div class="cl">'+l+'</div>'}).join('')+'</div>'}
 function tabelaDe(x){var d=x.d||{},ts=[];(d.tl||[]).forEach(function(y){ts.push(y[2])});ts.push(d.sit,d.obs);(d.bc||[]).forEach(function(y){ts.push(y[2])});for(var i=0;i<ts.length;i++){var m=String(ts[i]||'').match(/tabela\s*(?:n[º°o]\s*)?(\d{3,6})(?:\s*[-–]\s*([A-Za-zÀ-ú0-9 ≥+]{3,28}))?/i);if(m)return m[1]+(m[2]?' - '+m[2].trim():'')}return ''}
 function detS(x){var h='<div class="det">';if(x.k==='c'&&x.cvc==='CLT')h+=cltLinhas(x.d);
- var cpfx=(x.k==='c'&&x.d&&x.d.cf&&!x.d.sc)?x.d.cf:x.cm,ofx=ofertaDe(x),tbx=tabelaDe(x);
+ var cpfx=(x.k==='c'&&x.d&&x.d.cf&&!x.d.sc)?x.d.cf:(x.k==='r'&&x.rf&&x.rf.cf)?x.rf.cf:x.cm,ofx=ofertaDe(x),tbx=tabelaDe(x);
  var L=[['Oferta pré-aprovada',ofx],['Tabela',tbx],['CPF',cpfx],['Nascimento',nascDe(x)?fd(nascDe(x))+(idadeDe(x)!==null?' · '+idadeDe(x)+' anos':''):(idadeDe(x)!==null?idadeDe(x)+' anos':'')],['Quem cuida',dn(x.dono)],['De onde veio',x.canal]];
  if(x.k==='c'){var d=x.d;L=L.concat([['Situação',d.sit||d.st],['Observação',d.obs],['Espécie',d.esp],['Margem',d.marg],['Empresa',d.emp]])}
  if(x.k==='m')L.push(['Banco',x.m.banco],['Operação',x.m.tipo],['Observação',x.m.obs]);
