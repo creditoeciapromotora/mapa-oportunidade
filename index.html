@@ -646,12 +646,15 @@ function cltLinhas(d){var bc=d.bc||[];if(!bc.length)return '';var O={abriu:0,agu
   else if(s==='recusou'||s==='nao_abriu')l='<span class="no">✖</span> <b>'+esc(b)+':</b> não aprovou ('+esc(motivoSimples(t))+')';
   else l='<b>'+esc(b)+':</b> conferir de novo';
   return '<div class="cl">'+l+'</div>'}).join('')+'</div>'}
+function tabelaDe(x){var d=x.d||{},ts=[];(d.tl||[]).forEach(function(y){ts.push(y[2])});ts.push(d.sit,d.obs);(d.bc||[]).forEach(function(y){ts.push(y[2])});for(var i=0;i<ts.length;i++){var m=String(ts[i]||'').match(/tabela\s*(?:n[º°o]\s*)?(\d{3,6})(?:\s*[-–]\s*([A-Za-zÀ-ú0-9 ≥+]{3,28}))?/i);if(m)return m[1]+(m[2]?' - '+m[2].trim():'')}return ''}
 function detS(x){var h='<div class="det">';if(x.k==='c'&&x.cvc==='CLT')h+=cltLinhas(x.d);
- var L=[['CPF',x.cm],['Nascimento',nascDe(x)?fd(nascDe(x))+(idadeDe(x)!==null?' · '+idadeDe(x)+' anos':''):(idadeDe(x)!==null?idadeDe(x)+' anos':'')],['Quem cuida',dn(x.dono)],['De onde veio',x.canal]];
+ var cpfx=(x.k==='c'&&x.d&&x.d.cf&&!x.d.sc)?x.d.cf:x.cm,ofx=ofertaDe(x),tbx=tabelaDe(x);
+ var L=[['Oferta pré-aprovada',ofx],['Tabela',tbx],['CPF',cpfx],['Nascimento',nascDe(x)?fd(nascDe(x))+(idadeDe(x)!==null?' · '+idadeDe(x)+' anos':''):(idadeDe(x)!==null?idadeDe(x)+' anos':'')],['Quem cuida',dn(x.dono)],['De onde veio',x.canal]];
  if(x.k==='c'){var d=x.d;L=L.concat([['Situação',d.sit||d.st],['Observação',d.obs],['Espécie',d.esp],['Margem',d.marg],['Empresa',d.emp]])}
  if(x.k==='m')L.push(['Banco',x.m.banco],['Operação',x.m.tipo],['Observação',x.m.obs]);
  if(x.rf)L.push(['Refin Facta','planilha '+x.rf.origem+' · '+(x.rf.nctr||'?')+' contrato(s) · '+(x.rf.st||'a chamar')]);
  h+='<dl>';L.forEach(function(y){if(y[1])h+='<dt>'+y[0]+'</dt><dd>'+esc(y[1])+'</dd>'});h+='</dl>';
+ if(x.k==='c'&&x.d&&x.d.cf&&!x.d.sc)h+='<div class="ag"><button class="bt" data-cp="'+x.d.id+'" data-w="c">Copiar CPF</button></div>';
  h+=detalheSt(x)+fichaBloco(x)+statusBloco(x)+histS(x)+anotS(x);
  return h+'</div>'}
 /* ===== Anotações e agenda (Ana, 03/12 noite) =====
